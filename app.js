@@ -1,5 +1,4 @@
-// ──────────────────────────────────────────────────────────────────────────────
-// app.js – Wallet Connect Demo using ethers.js v5
+// app.js – Wallet Connect Demo using ethers.js v6
 // ──────────────────────────────────────────────────────────────────────────────
 
 (() => {
@@ -55,18 +54,10 @@
     });
   }
 
-  // Append a line to the on-page console log AND the real console 
+  // Append a line to the real console 
   function log(message, level = 'info') {
-    // Real console
     const consoleFn = { info: 'log', success: 'log', error: 'error', warn: 'warn' };
     console[consoleFn[level] || 'log'](`[WalletConnect] ${message}`);
-  }
-
-  // Basic HTML escape 
-  function escapeHTML(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
   }
 
   // Shorten an Ethereum address for display 
@@ -107,19 +98,16 @@
       showState('connecting');
       log('Requesting wallet connection…');
 
-      // Request accounts explicitly
-      await window.ethereum.request({ method: 'eth_requestAccounts' });
-
-      // Create provider + get signer (ethers v5 API)
-      provider = new ethers.providers.Web3Provider(window.ethereum);
-      signer = provider.getSigner();
+      // Create provider + request accounts (ethers v6 API)
+      provider = new ethers.BrowserProvider(window.ethereum);
+      signer = await provider.getSigner();
       const address = await signer.getAddress();
 
       log(`Wallet connected: ${address}`, 'success');
 
       // Fetch balance
       const balanceBigInt = await provider.getBalance(address);
-      const balanceEth = ethers.utils.formatEther(balanceBigInt);
+      const balanceEth = ethers.formatEther(balanceBigInt);
       log(`Balance: ${parseFloat(balanceEth).toFixed(4)} ETH`, 'info');
 
       // Get network
@@ -155,7 +143,7 @@
     }
   }
 
-  // ─── Core: Disconnect (reset UI) ──────────────────────────────────────────
+  // ─── Core: Disconnect (reset UI) 
   function disconnect() {
     provider = null;
     signer   = null;
